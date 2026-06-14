@@ -1,0 +1,444 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>Maintenance Report | Add Only</title>  
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">  
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">  
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>  
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>  
+    <style>  
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }  
+
+        body {  
+            background: linear-gradient(145deg, #c9e3f0 0%, #d9eaf3 100%);  
+            padding: 30px 24px;  
+            min-height: 100vh;  
+        }  
+
+        .dashboard {  
+            max-width: 1600px;  
+            margin: 0 auto;  
+            background: rgba(255, 255, 255, 0.97);  
+            backdrop-filter: blur(2px);  
+            border-radius: 48px;  
+            box-shadow: 0 30px 55px -20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255,255,255,0.5);  
+            overflow: hidden;  
+        }  
+
+        .dash-header {  
+            background: linear-gradient(105deg, #0f2c38 0%, #1a4b5e 100%);  
+            padding: 24px 36px;  
+            display: flex;  
+            justify-content: space-between;  
+            align-items: center;  
+            flex-wrap: wrap;  
+            gap: 18px;  
+            border-bottom: 1px solid rgba(255,255,255,0.2);  
+        }  
+
+        .dash-header h1 {  
+            display: flex;  
+            align-items: center;  
+            gap: 14px;  
+            font-size: 1.9rem;  
+            font-weight: 700;  
+            letter-spacing: -0.3px;  
+        }  
+
+        .dash-header h1 i {  
+            background: #f5b642;  
+            padding: 12px;  
+            border-radius: 60px;  
+            color: #0f2c38;  
+            font-size: 1.4rem;  
+        }  
+
+        .stats {  
+            background: rgba(0, 0, 0, 0.3);  
+            backdrop-filter: blur(8px);  
+            padding: 8px 26px;  
+            border-radius: 80px;  
+            display: flex;  
+            gap: 32px;  
+        }  
+
+        .stats span {  
+            font-weight: 600;  
+            font-size: 0.95rem;  
+            letter-spacing: 0.2px;  
+        }  
+
+        .stats i { margin-right: 8px; color: #f5b642; }  
+
+        .motivation {  
+            background: linear-gradient(112deg, #fef9e6 0%, #fff7e8 100%);  
+            text-align: center;  
+            padding: 18px 24px;  
+            border-bottom: 1px solid #ffe2b5;  
+            font-size: 1.1rem;  
+            font-weight: 600;  
+            color: #b45f1b;  
+            letter-spacing: 0.2px;  
+        }  
+
+        .motivation i { color: #f5b642; margin: 0 8px; font-size: 1rem; }  
+
+        .control-bar {  
+            background: #ffffffdd;  
+            backdrop-filter: blur(4px);  
+            padding: 18px 32px;  
+            display: flex;  
+            justify-content: space-between;  
+            align-items: center;  
+            flex-wrap: wrap;  
+            gap: 15px;  
+            border-bottom: 1px solid #e2edf2;  
+        }  
+
+        .search-box {  
+            background: white;  
+            border: 1px solid #cde0e8;  
+            border-radius: 60px;  
+            padding: 10px 22px;  
+            display: flex;  
+            align-items: center;  
+            gap: 12px;  
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);  
+            transition: 0.2s;  
+        }  
+
+        .search-box:focus-within {  
+            border-color: #f5b642;  
+            box-shadow: 0 0 0 3px rgba(245,182,66,0.2);  
+        }  
+
+        .search-box input {  
+            border: none;  
+            outline: none;  
+            width: 260px;  
+            font-size: 0.9rem;  
+            background: transparent;  
+        }  
+
+        .write-area {  
+            background: #ffffff;  
+            margin: 28px 32px;  
+            padding: 24px 32px;  
+            border-radius: 36px;  
+            border: 1px solid #eef3f8;  
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.08);  
+        }  
+
+        .write-area h3 {  
+            font-size: 1.4rem;  
+            margin-bottom: 20px;  
+            display: flex;  
+            align-items: center;  
+            gap: 12px;  
+            color: #1a4b5e;  
+            font-weight: 700;  
+        }  
+
+        .form-row {  
+            display: flex;  
+            flex-wrap: wrap;  
+            gap: 16px;  
+            align-items: flex-end;  
+        }  
+
+        .field {  
+            display: flex;  
+            flex-direction: column;  
+            gap: 6px;  
+            min-width: 130px;  
+            flex: 1;  
+        }  
+
+        .field label {  
+            font-size: 0.7rem;  
+            font-weight: 800;  
+            text-transform: uppercase;  
+            color: #2f6c7a;  
+            letter-spacing: 0.5px;  
+        }  
+
+        .field input, .field select {  
+            padding: 12px 18px;  
+            border-radius: 40px;  
+            border: 1px solid #d4e2ea;  
+            font-size: 0.85rem;  
+            background: #ffffff;  
+            width: 100%;  
+            transition: 0.2s;  
+        }  
+
+        .field input:focus, .field select:focus {  
+            border-color: #f5b642;  
+            outline: none;  
+            box-shadow: 0 0 0 3px rgba(245,182,66,0.2);  
+        }  
+
+        .btn {  
+            padding: 10px 28px;  
+            border-radius: 44px;  
+            font-weight: 600;  
+            border: none;  
+            cursor: pointer;  
+            display: inline-flex;  
+            align-items: center;  
+            gap: 10px;  
+            transition: all 0.2s ease;  
+            font-size: 0.9rem;  
+        }  
+
+        .btn-primary {  
+            background: #1d6f8f;  
+            color: white;  
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);  
+        }  
+
+        .btn-primary:hover {  
+            background: #0e5773;  
+            transform: translateY(-2px);  
+            box-shadow: 0 8px 18px rgba(13,80,100,0.2);  
+        }  
+
+        .btn-outline {  
+            background: white;  
+            border: 1px solid #bbd4e2;  
+            color: #2c6e7e;  
+        }  
+
+        .btn-outline:hover {  
+            background: #f5fbfe;  
+            border-color: #1d6f8f;  
+        }  
+
+        .table-wrapper {  
+            overflow-x: auto;  
+            padding: 0 28px 28px 28px;  
+            max-height: 58vh;  
+            overflow-y: auto;  
+        }  
+
+        table {  
+            width: 100%;  
+            border-collapse: separate;  
+            border-spacing: 0;  
+            font-size: 0.85rem;  
+            min-width: 1100px;  
+            background: white;  
+            border-radius: 28px;  
+            overflow: hidden;  
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.04);  
+        }  
+
+        th {  
+            background: #f1f8fc;  
+            padding: 16px 14px;  
+            text-align: left;  
+            position: sticky;  
+            top: 0;  
+            font-weight: 700;  
+            color: #134b5e;  
+            border-bottom: 2px solid #deeaf0;  
+        }  
+
+        td {  
+            padding: 14px 14px;  
+            border-bottom: 1px solid #ecf3f7;  
+            background: white;  
+        }  
+
+        tr:hover td {  
+            background: #fff8e7;  
+        }  
+
+        /* Percent color classes */  
+        .percent-100 { background-color: #c8e6c9 !important; }  
+        .percent-50 { background-color: #fff9c4 !important; }  
+        .percent-0 { background-color: #ffcdd2 !important; }  
+
+        .footer {  
+            text-align: center;  
+            padding: 18px;  
+            font-size: 0.8rem;  
+            background: #fafefd;  
+            border-top: 1px solid #e2edf2;  
+            color: #366f82;  
+        }  
+
+        @media (max-width: 780px) {  
+            body { padding: 16px; }  
+            .dash-header { flex-direction: column; align-items: stretch; }  
+            .stats { justify-content: center; }  
+            .write-area { margin: 20px; }  
+            .table-wrapper { padding: 0 16px 16px 16px; }  
+        }  
+    </style>  
+</head>  
+<body>  
+<div class="dashboard">  
+    <div class="dash-header">  
+        <h1><i class="fas fa-clipboard-list"></i> Maintenance Report</h1>  
+        <div class="stats">  
+            <span><i class="fas fa-tasks"></i> Total: <span id="totalCount">0</span></span>  
+            <span><i class="fas fa-check-circle"></i> Completed: <span id="completedCount">0</span></span>  
+        </div>  
+    </div>  
+
+    <div class="motivation">  
+        <i class="fas fa-quote-left"></i> Hard work is the key to success.  
+        <i class="fas fa-quote-right"></i>  
+    </div>  
+
+    <div class="control-bar">  
+        <div class="search-box">  
+            <i class="fas fa-search" style="color:#648797;"></i>  
+            <input type="text" id="searchInput" placeholder="Search room, task, material...">  
+        </div>  
+        <div></div>  
+    </div>  
+
+    <div class="write-area">  
+        <h3><i class="fas fa-plus-circle" style="color:#f5b642;"></i> Add New Task</h3>  
+        <div class="form-row">  
+            <div class="field"><label>Room No *</label><input type="text" id="newRoom" placeholder="e.g. 101"></div>  
+            <div class="field"><label>Task / Complaint *</label><input type="text" id="newTask" placeholder="e.g. AC repair"></div>  
+            <div class="field"><label>Material</label><input type="text" id="newMaterial" placeholder="e.g. Gas / Filter"></div>  
+            <div class="field"><label>Priority</label><select id="newPriority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>  
+            <div class="field"><label>Status</label><select id="newStatus"><option>Pending</option><option>In Progress</option><option>Complete</option></select></div>  
+            <div class="field"><label>Due Date</label><input type="date" id="newDueDate"></div>  
+            <div class="field"><label>Remarks</label><input type="text" id="newRemarks" placeholder="Additional notes"></div>  
+        </div>  
+        <button id="addTaskBtn" class="btn btn-primary"><i class="fas fa-save"></i> Add to Table</button>  
+        <button id="clearFormBtn" class="btn btn-outline" style="margin-left: 12px;"><i class="fas fa-eraser"></i> Clear Form</button>  
+    </div>  
+
+    <div class="table-wrapper">  
+        <table id="dataTable">  
+            <thead>  
+                <tr><th>Room No</th><th>Task / Complaint</th><th>Material</th><th>Priority</th><th>Status</th><th>Req. Date</th><th>Time</th><th>Due Date</th><th>% Complete</th><th>Remarks</th></tr>  
+            </thead>  
+            <tbody id="tableBody"></tbody>  
+        </table>  
+    </div>  
+    <div class="footer">  
+        <i class="fas fa-info-circle"></i> Add Only Mode – You can add new tasks. No edit, delete, or export options.  
+    </div>  
+</div>  
+
+<script>  
+    const firebaseConfig = {  
+        apiKey: "AIzaSyDAfCu5zDfVpR6E4HqpOKke1e875gKacOk",  
+        authDomain: "maintenance-dashboard-21587.firebaseapp.com",  
+        databaseURL: "https://maintenance-dashboard-21587-default-rtdb.firebaseio.com",  
+        projectId: "maintenance-dashboard-21587",  
+        storageBucket: "maintenance-dashboard-21587.firebasestorage.app",  
+        messagingSenderId: "461284884439",  
+        appId: "1:461284884439:web:7f7862b1497ab36b08d592"  
+    };  
+    firebase.initializeApp(firebaseConfig);  
+    const db = firebase.database();  
+
+    let tasks = [];  
+    let searchTerm = "";  
+
+    db.ref('maintenance_tasks').on('value', snapshot => {  
+        tasks = [];  
+        snapshot.forEach(child => {  
+            tasks.push({ firebaseKey: child.key, ...child.val() });  
+        });  
+        renderTable();  
+    });  
+
+    function updateCounters() {  
+        document.getElementById("totalCount").innerText = tasks.length;  
+        const completed = tasks.filter(t => t.status === "Complete" || t.status === "Completed").length;  
+        document.getElementById("completedCount").innerText = completed;  
+    }  
+
+    function getPercentFromStatus(status) {  
+        if (status === "Complete" || status === "Completed") return "100%";  
+        if (status === "In Progress") return "50%";  
+        return "0%";  
+    }  
+
+    // Helper to get color class for percent value  
+    function getPercentClass(percent) {  
+        if (percent === "100%") return "percent-100";  
+        if (percent === "50%") return "percent-50";  
+        if (percent === "0%") return "percent-0";  
+        return "";  
+    }  
+
+    function renderTable() {  
+        const tbody = document.getElementById("tableBody");  
+        tbody.innerHTML = "";  
+        const filtered = tasks.filter(t =>  
+            !searchTerm ||  
+            (t.room && t.room.toLowerCase().includes(searchTerm)) ||  
+            (t.task && t.task.toLowerCase().includes(searchTerm)) ||  
+            (t.material && t.material.toLowerCase().includes(searchTerm)) ||  
+            (t.remarks && t.remarks.toLowerCase().includes(searchTerm))  
+        );  
+
+        filtered.forEach(task => {  
+            const row = tbody.insertRow();  
+            const fields = ["room", "task", "material", "priority", "status", "requestDate", "time", "dueDate", "percent", "remarks"];  
+            fields.forEach((field, idx) => {  
+                const td = document.createElement("td");  
+                const value = task[field] || "";  
+                td.innerText = value;  
+                // Apply color class for percent column (index 8)  
+                if (field === "percent") {  
+                    const colorClass = getPercentClass(value);  
+                    if (colorClass) td.classList.add(colorClass);  
+                }  
+                row.appendChild(td);  
+            });  
+        });  
+        updateCounters();  
+    }  
+
+    function addNewTask() {  
+        const room = document.getElementById("newRoom").value.trim();  
+        const task = document.getElementById("newTask").value.trim();  
+        if (!room || !task) { alert("Room No and Task are required!"); return; }  
+        const material = document.getElementById("newMaterial").value.trim() || "-";  
+        const priority = document.getElementById("newPriority").value;  
+        const status = document.getElementById("newStatus").value;  
+        const dueDate = document.getElementById("newDueDate").value || "-";  
+        const remarks = document.getElementById("newRemarks").value.trim() || "-";  
+        const now = new Date();  
+        const requestDate = `${now.getMonth()+1}/${now.getDate()}/${now.getFullYear()}`;  
+        const time = now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});  
+        const percent = getPercentFromStatus(status);  
+
+        const newData = { room, task, material, priority, status, requestDate, time, dueDate, percent, remarks };  
+        db.ref('maintenance_tasks').push(newData).then(() => {  
+            clearForm();  
+        }).catch(err => alert("Error: " + err.message));  
+    }  
+
+    function clearForm() {  
+        document.getElementById("newRoom").value = "";  
+        document.getElementById("newTask").value = "";  
+        document.getElementById("newMaterial").value = "";  
+        document.getElementById("newPriority").value = "Medium";  
+        document.getElementById("newStatus").value = "Pending";  
+        document.getElementById("newDueDate").value = "";  
+        document.getElementById("newRemarks").value = "";  
+    }  
+
+    document.getElementById("addTaskBtn").addEventListener("click", addNewTask);  
+    document.getElementById("clearFormBtn").addEventListener("click", clearForm);  
+    document.getElementById("searchInput").addEventListener("input", (e) => {  
+        searchTerm = e.target.value.toLowerCase();  
+        renderTable();  
+    });  
+</script>  
+</body>  
+</html>
